@@ -5,6 +5,7 @@ import com.vitor.tecnico.cliente.dto.ClienteResponseDTO;
 import com.vitor.tecnico.cliente.entity.Cliente;
 import com.vitor.tecnico.cliente.repository.ClienteRepository;
 
+import com.vitor.tecnico.exception.ConflictException;
 import com.vitor.tecnico.exception.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
 
@@ -20,6 +21,14 @@ public class ClienteService {
     }
 
     public ClienteResponseDTO cadastrar(ClienteRequestDTO dto) {
+
+        if (dto.getCpf() != null &&
+                clienteRepository.existsByCpf(dto.getCpf())) {
+
+            throw new ConflictException(
+                    "Já existe um cliente cadastrado com este CPF."
+            );
+        }
 
         Cliente cliente = new Cliente();
 
@@ -73,6 +82,15 @@ public class ClienteService {
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Cliente não encontrado com ID: " + id
                 ));
+
+        if (dto.getCpf() != null &&
+                clienteRepository.existsByCpfAndIdNot(
+                        dto.getCpf(), id)) {
+
+            throw new ConflictException(
+                    "Este CPF já pertence a outro cliente."
+            );
+        }
 
         cliente.setNome(dto.getNome());
         cliente.setCpf(dto.getCpf());
