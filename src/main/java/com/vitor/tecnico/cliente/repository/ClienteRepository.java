@@ -1,0 +1,7 @@
+package com.vitor.tecnico.cliente.repository;
+
+import com.vitor.tecnico.cliente.entity.Cliente;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface ClienteRepository extends JpaRepository<Cliente, Long> {
+}
