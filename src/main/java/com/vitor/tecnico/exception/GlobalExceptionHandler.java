@@ -66,4 +66,17 @@ public class GlobalExceptionHandler {
 
         return problem;
     }
+
+    @ExceptionHandler(ConflictException.class)
+    public ProblemDetail handleConflict(ConflictException ex) {
+
+        ProblemDetail problem = ProblemDetail.forStatus(
+                HttpStatus.CONFLICT
+        );
+
+        problem.setTitle("Conflito de dados");
+        problem.setDetail(ex.getMessage());
+
+        return problem;
+    }
 }
