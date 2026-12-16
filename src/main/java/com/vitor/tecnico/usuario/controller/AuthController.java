@@ -1,15 +1,18 @@
 package com.vitor.tecnico.usuario.controller;
 
 import com.vitor.tecnico.usuario.dto.LoginRequest;
+import com.vitor.tecnico.usuario.dto.UsuarioResponse;
+import com.vitor.tecnico.usuario.entity.Usuario;
+import com.vitor.tecnico.usuario.repository.UsuarioRepository;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.context.SecurityContextRepository;
@@ -25,13 +28,16 @@ public class AuthController {
 
     private final AuthenticationManager authenticationManager;
     private final SecurityContextRepository securityContextRepository;
+    private final UsuarioRepository usuarioRepository;
 
     public AuthController(
             AuthenticationManager authenticationManager,
-            SecurityContextRepository securityContextRepository) {
+            SecurityContextRepository securityContextRepository,
+            UsuarioRepository usuarioRepository) {
 
         this.authenticationManager = authenticationManager;
         this.securityContextRepository = securityContextRepository;
+        this.usuarioRepository = usuarioRepository;
     }
 
     @GetMapping("/csrf")
@@ -76,5 +82,22 @@ public class AuthController {
                     Map.of("mensagem", "Email ou senha inválidos.")
             );
         }
+    }
+
+    @GetMapping("/me")
+    public ResponseEntity<UsuarioResponse> usuarioLogado(
+            Authentication authentication) {
+
+        Usuario usuario = usuarioRepository
+                .findByEmail(authentication.getName())
+                .orElseThrow();
+
+        UsuarioResponse resposta = new UsuarioResponse(
+                usuario.getNome(),
+                usuario.getEmail(),
+                usuario.getPerfil()
+        );
+
+        return ResponseEntity.ok(resposta);
     }
 }
