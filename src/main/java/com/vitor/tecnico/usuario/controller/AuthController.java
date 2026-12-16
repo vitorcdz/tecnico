@@ -100,19 +100,4 @@ public class AuthController {
 
         return ResponseEntity.ok(resposta);
     }
-
-    @PostMapping("/logout")
-    public ResponseEntity<?> logout(
-            HttpServletRequest request) {
-
-        SecurityContextHolder.clearContext();
-
-        if (request.getSession(false) != null) {
-            request.getSession(false).invalidate();
-        }
-
-        return ResponseEntity.ok(
-                Map.of("mensagem", "Logout realizado com sucesso!")
-        );
-    }
 }

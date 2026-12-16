@@ -59,6 +59,16 @@ public class SecurityConfig {
                         .anyRequest().authenticated()
                 )
 
+                .logout(logout -> logout
+                        .logoutUrl("/api/auth/logout")
+                        .logoutSuccessHandler((request, response, authentication) -> {
+                            response.setStatus(200);
+                            response.setContentType("application/json");
+                            response.getWriter().write(
+                                    "{\"mensagem\":\"Logout realizado com sucesso!\"}"
+                            );
+                        })
+                )
                 .formLogin(AbstractHttpConfigurer::disable)
                 .httpBasic(AbstractHttpConfigurer::disable);
 
