@@ -1,14 +1,14 @@
 package com.vitor.tecnico.cliente.entity;
 
-import jakarta.persistence.Entity;
+import com.vitor.tecnico.aparelho.entity.Aparelho;
 import jakarta.persistence.*;
 import lombok.*;
 
 import java.time.LocalDateTime;
-
+import java.util.List;
 
 @Entity
-@Table(name="clientes")
+@Table(name = "clientes")
 @Getter
 @Setter
 @NoArgsConstructor
@@ -37,6 +37,10 @@ public class Cliente {
 
     @Column(nullable = false)
     private LocalDateTime dataCadastro;
+
+    @OneToMany(mappedBy = "cliente")
+    @Builder.Default
+    private List<Aparelho> aparelhos = new java.util.ArrayList<>();
 
     @PrePersist
     public void prePersist() {
